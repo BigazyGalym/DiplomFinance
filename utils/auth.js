@@ -19,16 +19,34 @@ const getHostFromExpo = () => {
 };
 
 const FALLBACK_HOST = Platform.OS === 'android' ? '10.0.2.2' : 'localhost';
+const isLocalUrl = (url) =>
+  !url ||
+  url.includes('localhost') ||
+  url.includes('127.0.0.1') ||
+  url.includes('10.0.2.2') ||
+  /^http:\/\/\d+\.\d+\.\d+\.\d+/.test(url);
+
 const expoHost = getHostFromExpo();
 const expoHostApiUrl = expoHost ? `http://${expoHost}:${BACKEND_PORT}` : '';
 const envApiUrl = ENV_API_URL ? stripTrailingSlash(ENV_API_URL) : '';
 const defaultApiUrl = `http://${FALLBACK_HOST}:${BACKEND_PORT}`;
 
-// API base URL:
-// 1) EXPO_PUBLIC_API_URL from .env
-// 2) Expo debug host (auto adapts when local IP changes across networks)
-// 3) emulator/localhost fallback
-export const API_URL = stripTrailingSlash(envApiUrl || expoHostApiUrl || defaultApiUrl);
+// API base URL resolution:
+// 1) If EXPO_PUBLIC_API_URL is a production remote URL (https://...), use it.
+// 2) If in local dev (Expo Go/Dev Client), dynamically use the active Expo host IP.
+// 3) Fallback to EXPO_PUBLIC_API_URL or Android emulator/localhost default.
+let chosenUrl = '';
+if (envApiUrl && !isLocalUrl(envApiUrl)) {
+  chosenUrl = envApiUrl;
+} else if (expoHostApiUrl) {
+  chosenUrl = expoHostApiUrl;
+} else if (envApiUrl) {
+  chosenUrl = envApiUrl;
+} else {
+  chosenUrl = defaultApiUrl;
+}
+
+export const API_URL = stripTrailingSlash(chosenUrl);
 
 // Токен алу (async)
 export const getAccessToken = async () => {

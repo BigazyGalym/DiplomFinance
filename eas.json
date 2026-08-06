@@ -1,6 +1,7 @@
 {
   "cli": {
-    "version": ">= 0.56.0"
+    "version": ">= 0.56.0",
+    "appVersionSource": "remote"
   },
   "build": {
     "development": {
@@ -8,14 +9,19 @@
       "distribution": "internal"
     },
     "preview": {
-      "distribution": "internal"
-    },
-    "production": {
+      "distribution": "internal",
+      "android": {
+        "buildType": "apk"
+      },
       "ios": {
-        "buildType": "app-store"
+        "simulator": true
       }
     },
-    "deploy": {
+    "production": {
+      "ios": {},
+      "android": {
+        "buildType": "app-bundle"
+      },
       "autoIncrement": true
     }
   },
